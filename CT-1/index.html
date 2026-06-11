@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CT-1 Study Plan</title>
+  </head>
+  <body>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--font-sans);
+      }
+      .container {
+        padding: 1rem 0;
+        max-width: 680px;
+      }
+      .header {
+        margin-bottom: 1.5rem;
+      }
+      .header h2 {
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        margin-bottom: 4px;
+      }
+      .header p {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+      }
+      .filter-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+      }
+      .filter-btn {
+        font-size: 12px;
+        padding: 5px 12px;
+        border: 0.5px solid var(--color-border-secondary);
+        border-radius: 20px;
+        background: var(--color-background-primary);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .filter-btn.active {
+        background: var(--color-background-info);
+        color: var(--color-text-info);
+        border-color: var(--color-border-info);
+      }
+      .progress-bar-wrap {
+        background: var(--color-background-secondary);
+        border-radius: var(--border-radius-md);
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .prog-label {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        white-space: nowrap;
+      }
+      .prog-track {
+        flex: 1;
+        height: 6px;
+        background: var(--color-border-tertiary);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .prog-fill {
+        height: 100%;
+        background: #1d9e75;
+        border-radius: 3px;
+        transition: width 0.3s;
+      }
+      .prog-pct {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        min-width: 32px;
+        text-align: right;
+      }
+      .day-card {
+        background: var(--color-background-primary);
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-lg);
+        margin-bottom: 0.75rem;
+        overflow: hidden;
+      }
+      .day-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        user-select: none;
+      }
+      .day-num {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+      .day-title-wrap {
+        flex: 1;
+      }
+      .day-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+      .day-sub {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        margin-top: 2px;
+      }
+      .day-arrow {
+        font-size: 16px;
+        color: var(--color-text-secondary);
+        transition: transform 0.2s;
+      }
+      .day-arrow.open {
+        transform: rotate(180deg);
+      }
+      .day-body {
+        padding: 0 1rem 0.75rem;
+        display: none;
+      }
+      .day-body.open {
+        display: block;
+      }
+      .task-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+      }
+      .task-row:last-child {
+        border-bottom: none;
+      }
+      .task-row input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+        flex-shrink: 0;
+        accent-color: #1d9e75;
+        cursor: pointer;
+      }
+      .task-label {
+        font-size: 13px;
+        color: var(--color-text-primary);
+        line-height: 1.5;
+        cursor: pointer;
+      }
+      .task-label.done {
+        text-decoration: line-through;
+        color: var(--color-text-secondary);
+      }
+      .sub-badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 10px;
+        margin-right: 5px;
+        font-weight: 500;
+      }
+      .badge-bangla {
+        background: #eeedfe;
+        color: #3c3489;
+      }
+      .badge-english {
+        background: #e6f1fb;
+        color: #0c447c;
+      }
+      .badge-ict {
+        background: #e1f5ee;
+        color: #085041;
+      }
+      .badge-physics {
+        background: #faeeda;
+        color: #633806;
+      }
+      .badge-chemistry {
+        background: #faece7;
+        color: #712b13;
+      }
+      .badge-biology {
+        background: #fbeaf0;
+        color: #72243e;
+      }
+      .badge-math {
+        background: #eaf3de;
+        color: #27500a;
+      }
+      .guideline {
+        background: var(--color-background-secondary);
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-lg);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.25rem;
+      }
+      .guideline h3 {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        margin-bottom: 0.5rem;
+      }
+      .guideline ul {
+        list-style: none;
+        padding: 0;
+      }
+      .guideline ul li {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        padding: 3px 0;
+        padding-left: 14px;
+        position: relative;
+        line-height: 1.5;
+      }
+      .guideline ul li::before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--color-text-secondary);
+      }
+    </style>
+
+    <div class="container">
+      <h2
+        style="
+          font-size: 18px;
+          font-weight: 500;
+          color: var(--color-text-primary);
+          margin-bottom: 4px;
+        "
+      >
+        HSC CT — ১৫ দিনের স্টাডি প্ল্যান
+      </h2>
+      <p
+        style="
+          font-size: 13px;
+          color: var(--color-text-secondary);
+          margin-bottom: 1.25rem;
+        "
+      >
+        সব বিষয়ের সিলেবাস কভার করতে প্রতিদিনের টাস্ক চেক করো
+      </p>
+
+      <div class="progress-bar-wrap">
+        <span class="prog-label">সার্বিক অগ্রগতি</span>
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill" style="width: 0%"></div>
+        </div>
+        <span class="prog-pct" id="progPct">0%</span>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterDays('all', this)">
+          সব দিন
+        </button>
+        <button class="filter-btn" onclick="filterDays('bangla', this)">
+          বাংলা
+        </button>
+        <button class="filter-btn" onclick="filterDays('english', this)">
+          English
+        </button>
+        <button class="filter-btn" onclick="filterDays('ict', this)">
+          আইসিটি
+        </button>
+        <button class="filter-btn" onclick="filterDays('physics', this)">
+          পদার্থ
+        </button>
+        <button class="filter-btn" onclick="filterDays('chemistry', this)">
+          রসায়ন
+        </button>
+        <button class="filter-btn" onclick="filterDays('biology', this)">
+          জীববিজ্ঞান
+        </button>
+        <button class="filter-btn" onclick="filterDays('math', this)">
+          গণিত
+        </button>
+      </div>
+
+      <div id="dayList"></div>
+
+      <div class="guideline" style="margin-top: 1.25rem">
+        <h3>
+          <i
+            class="ti ti-bulb"
+            aria-hidden="true"
+            style="margin-right: 6px; font-size: 15px; vertical-align: -2px"
+          ></i
+          >গাইডলাইন
+        </h3>
+        <ul>
+          <li>প্রতিদিন পড়া শেষ হলে চেকবক্সে টিক দাও — অগ্রগতি ট্র্যাক হবে</li>
+          <li>প্রতিটি বিষয় পড়ার পর কমপক্ষে ৫টি MCQ অনুশীলন করো</li>
+          <li>১৩তম দিন থেকে শুধু revision ও দুর্বল টপিক রিপিট</li>
+          <li>
+            গণিত ও পদার্থের ক্ষেত্রে সূত্র মুখস্থ না করে সমস্যা সমাধান করো
+          </li>
+          <li>জীববিজ্ঞানের চিত্রগুলো নিজে আঁকার অভ্যাস করো</li>
+          <li>English grammar rules উদাহরণসহ নোট করো</li>
+          <li>ঘুমানোর আগে সেদিনের টপিক ৫ মিনিট মাথায় রিভিউ করো</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      const days = [
+        {
+          day: 1,
+          title: "বাংলা উচ্চারণ ও শব্দ গঠন",
+          tags: ["bangla"],
+          color: "#EEEDFE",
+          textColor: "#3C3489",
+          tasks: [
+            {
+              id: "t1",
+              subject: "bangla",
+              text: "বাংলা উচ্চারণের মূলনীতি — স্বরবর্ণ ও ব্যঞ্জনবর্ণের উচ্চারণবিধি",
+            },
+            {
+              id: "t2",
+              subject: "bangla",
+              text: "শব্দ গঠনের প্রকারভেদ: তৎসম, তদ্ভব, দেশি, বিদেশি, মিশ্র",
+            },
+            {
+              id: "t3",
+              subject: "bangla",
+              text: "উচ্চারণের বিশেষ নিয়ম (অ, এ, ও-কার)",
+            },
+            {
+              id: "t4",
+              subject: "bangla",
+              text: "১০টি উচ্চারণ ও ১০টি শব্দ গঠনের উদাহরণ নোট করো",
+            },
+          ],
+        },
+        {
+          day: 2,
+          title: "পরিভাষা ও অনুবাদ",
+          tags: ["bangla"],
+          color: "#EEEDFE",
+          textColor: "#3C3489",
+          tasks: [
+            {
+              id: "t5",
+              subject: "bangla",
+              text: "পরিভাষার ধারণা ও প্রয়োজনীয়তা",
+            },
+            {
+              id: "t6",
+              subject: "bangla",
+              text: "গুরুত্বপূর্ণ পরিভাষা তালিকা (বিজ্ঞান, প্রশাসন, আইন, চিকিৎসা)",
+            },
+            {
+              id: "t7",
+              subject: "bangla",
+              text: "বাংলা থেকে ইংরেজি ও ইংরেজি থেকে বাংলা অনুবাদের কৌশল",
+            },
+            {
+              id: "t8",
+              subject: "bangla",
+              text: "CT-এ আসতে পারে এমন ১৫টি পরিভাষা মুখস্থ করো",
+            },
+          ],
+        },
+        {
+          day: 3,
+          title: "Right form of verbs",
+          tags: ["english"],
+          color: "#E6F1FB",
+          textColor: "#0C447C",
+          tasks: [
+            {
+              id: "t9",
+              subject: "english",
+              text: "Tense-based rules: Simple, Continuous, Perfect forms",
+            },
+            {
+              id: "t10",
+              subject: "english",
+              text: "Subject-verb agreement rules",
+            },
+            {
+              id: "t11",
+              subject: "english",
+              text: "Conditional sentences (Type 1, 2, 3) — verb forms",
+            },
+            {
+              id: "t12",
+              subject: "english",
+              text: "Special cases: wish, as if, it's time, would rather",
+            },
+            {
+              id: "t13",
+              subject: "english",
+              text: "20টি gap-fill exercise সমাধান করো",
+            },
+          ],
+        },
+        {
+          day: 4,
+          title: "Articles & Special Words/Phrases",
+          tags: ["english"],
+          color: "#E6F1FB",
+          textColor: "#0C447C",
+          tasks: [
+            {
+              id: "t14",
+              subject: "english",
+              text: "Definite (the) vs Indefinite (a/an) article — core rules",
+            },
+            {
+              id: "t15",
+              subject: "english",
+              text: "Zero article cases (proper nouns, abstract nouns, etc.)",
+            },
+            {
+              id: "t16",
+              subject: "english",
+              text: "Special words: few/a few/the few, little/a little/the little",
+            },
+            {
+              id: "t17",
+              subject: "english",
+              text: "Common phrases & prepositions (in/on/at, since/for, by/until)",
+            },
+            {
+              id: "t18",
+              subject: "english",
+              text: "১৫টি article + ১০টি special words exercise করো",
+            },
+          ],
+        },
+        {
+          day: 5,
+          title: "আইসিটি — ৩য় অধ্যায়: অ্যাডার, রেজিস্টার, কাউন্টার",
+          tags: ["ict"],
+          color: "#E1F5EE",
+          textColor: "#085041",
+          tasks: [
+            {
+              id: "t19",
+              subject: "ict",
+              text: "Half Adder ও Full Adder — সত্যক সারণি ও লজিক গেট চিত্র",
+            },
+            {
+              id: "t20",
+              subject: "ict",
+              text: "রেজিস্টারের প্রকারভেদ: SISO, SIPO, PISO, PIPO",
+            },
+            {
+              id: "t21",
+              subject: "ict",
+              text: "কাউন্টারের প্রকার: রিপল ও সিঙ্ক্রোনাস কাউন্টার",
+            },
+            {
+              id: "t22",
+              subject: "ict",
+              text: "গাণিতিক সমস্যা: BCD অ্যাডিশন ও সাবস্ট্র্যাকশন",
+            },
+          ],
+        },
+        {
+          day: 6,
+          title: "আইসিটি — ৪র্থ অধ্যায়: ওয়েবপেজ ডিজাইনিং",
+          tags: ["ict"],
+          color: "#E1F5EE",
+          textColor: "#085041",
+          tasks: [
+            {
+              id: "t23",
+              subject: "ict",
+              text: "HTML হাইপারলিংক: anchor ট্যাগ, href, target অ্যাট্রিবিউট",
+            },
+            {
+              id: "t24",
+              subject: "ict",
+              text: "ইমেজ ট্যাগ: src, alt, width, height",
+            },
+            {
+              id: "t25",
+              subject: "ict",
+              text: "টেবিল: table, tr, td, th, colspan, rowspan",
+            },
+            {
+              id: "t26",
+              subject: "ict",
+              text: "বাংলার ব্যবহার ও Unicode, ওয়েবপেজ পাবলিশিং প্রক্রিয়া",
+            },
+            {
+              id: "t27",
+              subject: "ict",
+              text: "একটি সম্পূর্ণ HTML পেজ কোড লেখার অনুশীলন করো",
+            },
+          ],
+        },
+        {
+          day: 7,
+          title: "আইসিটি — ৫ম অধ্যায়: প্রোগ্রামিং",
+          tags: ["ict"],
+          color: "#E1F5EE",
+          textColor: "#085041",
+          tasks: [
+            {
+              id: "t28",
+              subject: "ict",
+              text: "প্রোগ্রামের ভাষার প্রকারভেদ: মেশিন, অ্যাসেম্বলি, উচ্চস্তর",
+            },
+            {
+              id: "t29",
+              subject: "ict",
+              text: "Compiler vs Interpreter vs Assembler",
+            },
+            {
+              id: "t30",
+              subject: "ict",
+              text: "Algorithm ও Flowchart — প্রতীক ও নিয়মাবলি",
+            },
+            {
+              id: "t31",
+              subject: "ict",
+              text: "প্রোগ্রাম ডেভেলপমেন্টের ধাপ (Analysis → Maintenance)",
+            },
+            {
+              id: "t32",
+              subject: "ict",
+              text: "C প্রোগ্রামের মৌলিক গঠন, variable, data type, input/output",
+            },
+          ],
+        },
+        {
+          day: 8,
+          title: "পদার্থবিজ্ঞান — তাপগতিবিদ্যা",
+          tags: ["physics"],
+          color: "#FAEEDA",
+          textColor: "#633806",
+          tasks: [
+            {
+              id: "t33",
+              subject: "physics",
+              text: "তাপমাত্রা পরিমাপ ও তাপগতীয় স্কেল (Kelvin, Celsius)",
+            },
+            {
+              id: "t34",
+              subject: "physics",
+              text: "তাপগতিবিদ্যার শূন্য, প্রথম ও দ্বিতীয় সূত্র",
+            },
+            {
+              id: "t35",
+              subject: "physics",
+              text: "অ্যাডিয়াবেটিক, আইসোথার্মাল, আইসোকোরিক, আইসোবারিক প্রক্রিয়া",
+            },
+            {
+              id: "t36",
+              subject: "physics",
+              text: "এনট্রপি, তাপ ইঞ্জিন, কার্নো চক্র",
+            },
+            {
+              id: "t37",
+              subject: "physics",
+              text: "সাংখ্যিক সমস্যা সমাধান অনুশীলন (কমপক্ষে ৫টি)",
+            },
+          ],
+        },
+        {
+          day: 9,
+          title: "পদার্থবিজ্ঞান — স্থির তড়িৎ",
+          tags: ["physics"],
+          color: "#FAEEDA",
+          textColor: "#633806",
+          tasks: [
+            {
+              id: "t38",
+              subject: "physics",
+              text: "কুলম্বের সূত্র ও তড়িৎ ক্ষেত্রের তীব্রতা",
+            },
+            { id: "t39", subject: "physics", text: "গাউসের সূত্র ও প্রয়োগ" },
+            {
+              id: "t40",
+              subject: "physics",
+              text: "তড়িৎ বিভব ও বিভব পার্থক্য, ইকুইপোটেনশিয়াল পৃষ্ঠ",
+            },
+            {
+              id: "t41",
+              subject: "physics",
+              text: "ধারক: সংযোগ (সিরিজ ও সমান্তরাল), শক্তি সঞ্চয়",
+            },
+            {
+              id: "t42",
+              subject: "physics",
+              text: "সাংখ্যিক সমস্যা সমাধান অনুশীলন (কমপক্ষে ৫টি)",
+            },
+          ],
+        },
+        {
+          day: 10,
+          title: "রসায়ন — পরিবেশ রসায়ন",
+          tags: ["chemistry"],
+          color: "#FAECE7",
+          textColor: "#712B13",
+          tasks: [
+            {
+              id: "t43",
+              subject: "chemistry",
+              text: "বায়ুমণ্ডলের স্তরবিভাগ ও গ্রিনহাউজ গ্যাস",
+            },
+            {
+              id: "t44",
+              subject: "chemistry",
+              text: "অ্যাসিড বৃষ্টি: কারণ, রাসায়নিক সমীকরণ, প্রভাব",
+            },
+            {
+              id: "t45",
+              subject: "chemistry",
+              text: "ওজোনস্তর ক্ষয়: CFC ও প্রতিক্রিয়া প্রক্রিয়া",
+            },
+            {
+              id: "t46",
+              subject: "chemistry",
+              text: "পানি দূষণ: কারণ ও BOD/COD ধারণা",
+            },
+            {
+              id: "t47",
+              subject: "chemistry",
+              text: "মাটি দূষণ ও সার/কীটনাশকের রাসায়নিক প্রভাব",
+            },
+          ],
+        },
+        {
+          day: 11,
+          title: "জীববিজ্ঞান — প্রাণীর বিভিন্নতা ও শ্রেণিবিন্যাস",
+          tags: ["biology"],
+          color: "#FBEAF0",
+          textColor: "#72243E",
+          tasks: [
+            {
+              id: "t48",
+              subject: "biology",
+              text: "প্রাণিজগতের শ্রেণিবিন্যাসের ভিত্তি ও পদ (Phylum → Species)",
+            },
+            {
+              id: "t49",
+              subject: "biology",
+              text: "Porifera, Cnidaria, Platyhelminthes, Nematoda — বৈশিষ্ট্য",
+            },
+            {
+              id: "t50",
+              subject: "biology",
+              text: "Annelida, Arthropoda, Mollusca, Echinodermata — বৈশিষ্ট্য",
+            },
+            {
+              id: "t51",
+              subject: "biology",
+              text: "Chordata পর্বের উপপর্ব ও মেরুদণ্ডী শ্রেণির বৈশিষ্ট্য",
+            },
+          ],
+        },
+        {
+          day: 12,
+          title: "জীববিজ্ঞান — প্রাণীর পরিচিতি ও পরিপাক",
+          tags: ["biology"],
+          color: "#FBEAF0",
+          textColor: "#72243E",
+          tasks: [
+            {
+              id: "t52",
+              subject: "biology",
+              text: "হাইড্রা: গঠন, নিডোব্লাস্ট, পুষ্টি ও প্রজনন",
+            },
+            {
+              id: "t53",
+              subject: "biology",
+              text: "ঘাসফড়িং: বাহ্যিক গঠন, পেশিতন্ত্র, শ্বসনতন্ত্র",
+            },
+            {
+              id: "t54",
+              subject: "biology",
+              text: "রুইমাছ: আঁইশ, পটকা, হৃদপিণ্ডের গঠন",
+            },
+            {
+              id: "t55",
+              subject: "biology",
+              text: "মানব পরিপাক ও শোষণ: পাকস্থলী থেকে ক্ষুদ্রান্ত্র পর্যন্ত এনজাইম ও প্রক্রিয়া",
+            },
+            {
+              id: "t56",
+              subject: "biology",
+              text: "তিনটি প্রাণীর তুলনামূলক ছক তৈরি করো",
+            },
+          ],
+        },
+        {
+          day: 13,
+          title: "উচ্চতর গণিত — জটিল সংখ্যা",
+          tags: ["math"],
+          color: "#EAF3DE",
+          textColor: "#27500A",
+          tasks: [
+            {
+              id: "t57",
+              subject: "math",
+              text: "জটিল সংখ্যার সংজ্ঞা, বাস্তব ও কাল্পনিক অংশ",
+            },
+            {
+              id: "t58",
+              subject: "math",
+              text: "জটিল সংখ্যার যোগ, বিয়োগ, গুণ, ভাগ",
+            },
+            {
+              id: "t59",
+              subject: "math",
+              text: "কনজুগেট ও মডুলাস, আর্গুমেন্ট ও পোলার রূপ",
+            },
+            {
+              id: "t60",
+              subject: "math",
+              text: "De Moivre-এর উপপাদ্য ও প্রয়োগ",
+            },
+            {
+              id: "t61",
+              subject: "math",
+              text: "অনুশীলনী-২ থেকে কমপক্ষে ১০টি সমস্যা সমাধান করো",
+            },
+          ],
+        },
+        {
+          day: 14,
+          title: "উচ্চতর গণিত — দ্বিপদী বিস্তৃতি",
+          tags: ["math"],
+          color: "#EAF3DE",
+          textColor: "#27500A",
+          tasks: [
+            {
+              id: "t62",
+              subject: "math",
+              text: "দ্বিপদী উপপাদ্য: ধনাত্মক পূর্ণসংখ্যা সূচকের ক্ষেত্রে",
+            },
+            {
+              id: "t63",
+              subject: "math",
+              text: "সাধারণ পদ (General term), মধ্যপদ নির্ণয়",
+            },
+            {
+              id: "t64",
+              subject: "math",
+              text: "দ্বিপদী সহগ ও Pascal's triangle",
+            },
+            {
+              id: "t65",
+              subject: "math",
+              text: "অনুশীলনী-৫.১ থেকে কমপক্ষে ১০টি সমস্যা সমাধান করো",
+            },
+          ],
+        },
+        {
+          day: 15,
+          title: "সম্পূর্ণ রিভিশন ও দুর্বল টপিক",
+          tags: [
+            "bangla",
+            "english",
+            "ict",
+            "physics",
+            "chemistry",
+            "biology",
+            "math",
+          ],
+          color: "#F1EFE8",
+          textColor: "#444441",
+          tasks: [
+            {
+              id: "t66",
+              subject: "bangla",
+              text: "বাংলা: পরিভাষার তালিকা ও উচ্চারণের বিশেষ নিয়ম রিভিশন",
+            },
+            {
+              id: "t67",
+              subject: "english",
+              text: "English: ১০টি mixed exercise (verb form + article + special words)",
+            },
+            {
+              id: "t68",
+              subject: "ict",
+              text: "আইসিটি: অ্যাডার সত্যক সারণি ও HTML টেবিল কোড লেখো",
+            },
+            {
+              id: "t69",
+              subject: "physics",
+              text: "পদার্থ: তাপগতিবিদ্যা ও স্থির তড়িতের সূত্রের তালিকা বানাও",
+            },
+            {
+              id: "t70",
+              subject: "chemistry",
+              text: "রসায়ন: পরিবেশ দূষণের কারণ-প্রভাব ছক রিভিশন",
+            },
+            {
+              id: "t71",
+              subject: "biology",
+              text: "জীববিজ্ঞান: হাইড্রা, ঘাসফড়িং, রুইমাছের তুলনামূলক চার্ট রিভিশন",
+            },
+            {
+              id: "t72",
+              subject: "math",
+              text: "গণিত: জটিল সংখ্যা ও দ্বিপদীর দুর্বল সমস্যা পুনরায় সমাধান করো",
+            },
+          ],
+        },
+      ];
+
+      const subjectBadgeClass = {
+        bangla: "badge-bangla",
+        english: "badge-english",
+        ict: "badge-ict",
+        physics: "badge-physics",
+        chemistry: "badge-chemistry",
+        biology: "badge-biology",
+        math: "badge-math",
+      };
+      const subjectLabel = {
+        bangla: "বাংলা",
+        english: "English",
+        ict: "আইসিটি",
+        physics: "পদার্থ",
+        chemistry: "রসায়ন",
+        biology: "জীববিজ্ঞান",
+        math: "গণিত",
+      };
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem("hscCT") || "{}");
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveState(state) {
+        try {
+          localStorage.setItem("hscCT", JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+
+      function updateProgress() {
+        const allIds = days.flatMap((d) => d.tasks.map((t) => t.id));
+        const done = allIds.filter((id) => state[id]).length;
+        const pct = Math.round((done / allIds.length) * 100);
+        document.getElementById("progFill").style.width = pct + "%";
+        document.getElementById("progPct").textContent = pct + "%";
+      }
+
+      function renderDays(filter) {
+        const list = document.getElementById("dayList");
+        list.innerHTML = "";
+        days.forEach((d) => {
+          if (filter !== "all" && !d.tags.includes(filter)) return;
+          const card = document.createElement("div");
+          card.className = "day-card";
+          card.dataset.tags = d.tags.join(",");
+          const doneTasks = d.tasks.filter((t) => state[t.id]).length;
+          const allDone = doneTasks === d.tasks.length;
+          const header = document.createElement("div");
+          header.className = "day-header";
+          header.innerHTML = `
+      <div class="day-num" style="background:${d.color};color:${d.textColor}">${d.day}</div>
+      <div class="day-title-wrap">
+        <div class="day-title">${d.day} দিন — ${d.title}</div>
+        <div class="day-sub">${doneTasks}/${d.tasks.length} টাস্ক সম্পন্ন ${allDone ? "✓" : ""}</div>
+      </div>
+      <i class="ti ti-chevron-down day-arrow" aria-hidden="true"></i>`;
+          const body = document.createElement("div");
+          body.className = "day-body";
+          d.tasks.forEach((t) => {
+            const row = document.createElement("div");
+            row.className = "task-row";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.id = t.id;
+            cb.checked = !!state[t.id];
+            const lbl = document.createElement("label");
+            lbl.htmlFor = t.id;
+            lbl.className = "task-label" + (cb.checked ? " done" : "");
+            lbl.innerHTML = `<span class="sub-badge ${subjectBadgeClass[t.subject]}">${subjectLabel[t.subject]}</span>${t.text}`;
+            cb.addEventListener("change", function () {
+              state[t.id] = this.checked;
+              saveState(state);
+              lbl.classList.toggle("done", this.checked);
+              const h = card.querySelector(".day-sub");
+              const cnt = d.tasks.filter((x) => state[x.id]).length;
+              h.textContent = `${cnt}/${d.tasks.length} টাস্ক সম্পন্ন ${cnt === d.tasks.length ? "✓" : ""}`;
+              updateProgress();
+            });
+            row.appendChild(cb);
+            row.appendChild(lbl);
+            body.appendChild(row);
+          });
+          header.addEventListener("click", function () {
+            const arrow = this.querySelector(".day-arrow");
+            body.classList.toggle("open");
+            arrow.classList.toggle("open");
+          });
+          card.appendChild(header);
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+        updateProgress();
+      }
+
+      function filterDays(f, btn) {
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderDays(f);
+      }
+
+      renderDays("all");
+    </script>
+  </body>
+</html>
